@@ -1,4 +1,4 @@
-name:.github/workflows/ Build installer
+name: Build installer
 on: [push, workflow_dispatch]
 jobs:
   build:
@@ -22,4 +22,3 @@ jobs:
           name: GameBoost-Setup
           path: out/GameBoost-Setup.exe
           if-no-files-found: error
-
