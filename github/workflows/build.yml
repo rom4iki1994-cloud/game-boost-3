@@ -1,0 +1,25 @@
+name: Build installer
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - name: Compile
+        shell: cmd
+        run: |
+          set NET=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319
+          "%NET%\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 /out:GameBoost.exe /resource:ui.xaml,ui.xaml /r:"%NET%\WPF\PresentationFramework.dll" /r:"%NET%\WPF\PresentationCore.dll" /r:"%NET%\WPF\WindowsBase.dll" /r:System.Xaml.dll /r:System.Core.dll /r:System.Windows.Forms.dll /r:System.Drawing.dll GameBoost.cs
+      - name: Installer
+        shell: pwsh
+        run: |
+          choco install innosetup -y --no-progress
+          $iscc = Get-ChildItem "C:\Program Files*\Inno Setup *\ISCC.exe" | Select-Object -First 1
+          & $iscc.FullName setup.iss
+          if ($LASTEXITCODE -ne 0) { exit 1 }
+      - uses: actions/upload-artifact@v6
+        with:
+          name: GameBoost-Setup
+          path: out/GameBoost-Setup.exe
+          if-no-files-found: error
+
